@@ -56,6 +56,6 @@ describe('signup referral and simulation authorization', () => {
     const source = readFileSync('src/pages/BuyPacks.tsx', 'utf8');
     expect(source).toContain('if (!isAdmin) return;');
     expect(source).toContain('disabled={processing || (betaMode && !isAdmin)}');
-    expect(source).toContain('No se realizará ningún cobro.');
+    expect(source).toContain('const showPaidPacks = isAdmin || !betaMode;');
   });
 });

@@ -38,7 +38,7 @@ const PickHistory = () => {
 
       if (purchases) {
         for (const p of purchases) {
-          const isReferral = p.payment_method === 'referral';
+          const isReferral = p.payment_method === 'referral' || p.payment_method === 'promo_2026';
           results.push({
             id: `purchase-${p.id}`,
             type: isReferral ? "referral" : "purchase",

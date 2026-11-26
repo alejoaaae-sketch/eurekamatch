@@ -15,6 +15,7 @@ export const landingCreditsCopy = {
   earn: [
     { amount: '+4', text: 'Al registrarte, de regalo.' },
     { amount: '+1', text: 'Por cada persona que se registre con tu invitación. Ella también recibe 1.' },
+    { amount: '5', text: 'Recarga gratis con un botón: si te quedan menos de 3 créditos, tu saldo vuelve a 5.' },
   ],
   spendTitle: 'Cómo se descargan',
   spend: [
@@ -23,5 +24,5 @@ export const landingCreditsCopy = {
     { amount: '−3', text: 'Cambiar una elección y conservar la anterior (hasta 5 conservadas).' },
     { amount: '0', text: 'Eliminar elecciones y recibir coincidencias.' },
   ],
-  note: 'No pedimos tarjeta ni hacemos ningún cobro. Cada elección dura 90 días.',
+  note: 'No pedimos tarjeta ni hacemos ningún cobro. Cada elección dura 90 días. A partir de 2027, mantener tus elecciones puede empezar a costar dinero.',
 };

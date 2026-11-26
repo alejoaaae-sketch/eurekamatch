@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, Package, Loader2, Sparkles } from "lucide-react";
+import { ArrowLeft, Package, Loader2, Sparkles, Gift } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { canClaimPromoRecharge, promoRechargeAmount, PROMO_RECHARGE_BELOW, PROMO_RECHARGE_TARGET, PROMO_2027_NOTICE } from '@/lib/promo';
 import { useAuth } from "@/hooks/useAuth";
 import { usePickBalance, PickPack } from "@/hooks/usePickBalance";
 import { useAppConfig } from "@/hooks/useAppConfig";
@@ -62,6 +64,21 @@ const BuyPacks = () => {
     // Real payment: show embedded card form
     setSelectedPack(pack);
     setShowCardForm(true);
+  };
+
+  const showPaidPacks = isAdmin || !betaMode;
+  const handlePromoRecharge = async () => {
+    if (processing) return;
+    setProcessing(true);
+    try {
+      const { data, error } = await supabase.rpc('claim_promo_recharge');
+      if (error) throw error;
+      await refetchBalance();
+      toast.success(`Recarga gratis: +${data} créditos`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'No se pudo recargar');
+    }
+    setProcessing(false);
   };
 
   const handleCardSuccess = (picksAdded: number) => {
@@ -150,8 +167,18 @@ const BuyPacks = () => {
               </p>
             </div>
 
+            <section className="mb-8 rounded-2xl border border-primary/40 bg-primary/5 p-5">
+              <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-primary"><Gift className="h-4 w-4" /> Promoción 2026</p>
+              <h2 className="mt-2 text-lg font-semibold text-foreground">Recarga gratis, sin dinero</h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Cuando te queden menos de {PROMO_RECHARGE_BELOW} créditos, pulsa el botón y tu saldo vuelve a {PROMO_RECHARGE_TARGET}. No pedimos tarjeta.</p>
+              <Button className="mt-4 w-full" disabled={processing || !canClaimPromoRecharge(picksRemaining)} onClick={handlePromoRecharge}>
+                {canClaimPromoRecharge(picksRemaining) ? `Recargar gratis · +${promoRechargeAmount(picksRemaining)} créditos` : 'Aún tienes créditos suficientes'}
+              </Button>
+              <p className="mt-3 text-xs text-muted-foreground">{PROMO_2027_NOTICE}</p>
+            </section>
+
             {/* Packs grid */}
-            <div className="space-y-3">
+            {showPaidPacks && <div className="space-y-3">
               {canUseRealPaymentTrial(user.id, isAdmin) && (
                 <p role="status" className="text-sm text-muted-foreground mb-3">
                   Visa con Stripe · Pago real solo para tu cuenta. El importe se cobrará al confirmar en Stripe; puede haber comisiones.
@@ -201,19 +228,14 @@ const BuyPacks = () => {
                   </button>
                 );
               })}
-            </div>
+            </div>}
 
             {/* Info */}
-            <div className="mt-8 text-center">
-              {betaMode && !isAdmin && (
-                <p role="status" className="text-sm text-muted-foreground mb-3">
-                  La compra de créditos no está disponible durante la prueba. No se realizará ningún cobro.
-                </p>
-              )}
+            {showPaidPacks && <div className="mt-8 text-center">
               <p className="text-xs text-muted-foreground">
                 🔒 {t("packs.info")}
               </p>
-            </div>
+            </div>}
           </>
         )}
       </div>

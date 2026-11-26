@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { PROMO_2027_NOTICE } from '@/lib/promo';
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -371,7 +372,7 @@ const AddPick = () => {
             <legend className="mb-3 text-sm font-medium text-foreground">Al cambiar a {replacedPick.picked_name}</legend>
             <label className="flex items-center gap-3 text-sm text-foreground"><input type="radio" name="previous" checked={!keepPrevious} onChange={() => setKeepPrevious(false)} />Eliminar la anterior · 1 crédito</label>
             <label className="flex items-center gap-3 text-sm text-foreground"><input type="radio" name="previous" checked={keepPrevious} disabled={conservedCount >= CONSERVED_LIMIT} onChange={() => setKeepPrevious(true)} />Conservar la anterior · 3 créditos</label>
-            <p className="text-xs text-muted-foreground">A {replacedPick.picked_name} le quedan {daysRemaining(replacedPick.expires_at ?? '')} días. Conservarla no reinicia su plazo.</p>
+            <p className="text-xs text-muted-foreground">A {replacedPick.picked_name} le quedan {daysRemaining(replacedPick.expires_at ?? '')} días. Conservarla no reinicia su plazo. {PROMO_2027_NOTICE}</p>
             {conservedCount >= CONSERVED_LIMIT && <p className="text-xs text-destructive">Tus 5 plazas conservadas están ocupadas.</p>}
           </fieldset>}
           <div>
@@ -424,7 +425,7 @@ const AddPick = () => {
                 {isLove ? `Saldo: ${picksRemaining} créditos` : t("packs.picksRemaining", { count: picksRemaining })}
               </p>
             )}
-            {replacedPick && !canAddMore && <Button type="button" variant="outline" className="mt-3 w-full" onClick={() => navigate('/buy-packs')}>Comprar créditos</Button>}
+            {replacedPick && !canAddMore && <Button type="button" variant="outline" className="mt-3 w-full" onClick={() => navigate('/buy-packs')}>Recargar créditos gratis</Button>}
           </div>
         </form>
         <AlertDialog open={showCostConfirmation} onOpenChange={setShowCostConfirmation}>

@@ -71,6 +71,13 @@
       "when": 1794571971191,
       "tag": "0009_atomic_stripe_fulfillment",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795714651257,
+      "tag": "0010_promo_free_recharge",
+      "breakpoints": true
     }
   ]
 }

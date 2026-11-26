@@ -183,7 +183,7 @@
     "cardDetails": "Datos de la tarjeta"
   },
   "packs": {
-    "title": "Comprar créditos",
+    "title": "Créditos",
     "currentBalance": "Tu saldo actual",
     "basic": "Pack básico",
     "small": "Pack pequeño",
@@ -193,8 +193,8 @@
     "info": "Los créditos comprados no caducan. Válidos para todas las apps.",
     "purchaseSuccess": "¡Has comprado {{count}} créditos!",
     "noPicks": "No te quedan créditos",
-    "noPicksHint": "Compra un pack para seguir haciendo cambios.",
-    "buyPacks": "Comprar créditos",
+    "noPicksHint": "Recarga gratis para seguir haciendo cambios.",
+    "buyPacks": "Recargar gratis",
     "picksRemaining": "Te quedan {{count}} créditos disponibles",
     "creditsUnit": "créditos"
   },

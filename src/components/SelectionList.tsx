@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { PROMO_2027_NOTICE } from '@/lib/promo';
 import { Archive, ArrowRightLeft, Clock, Heart, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Pick } from '@/hooks/usePicks';
@@ -38,6 +39,7 @@ export default function SelectionList({ picks, onDelete }: { picks: Pick[]; onDe
       <h3 className="flex items-center gap-2 text-xs font-semibold uppercase text-muted-foreground"><Archive className="h-4 w-4" />Conservadas · {conserved.length} de {CONSERVED_LIMIT}</h3>
       {conserved.map(renderPick)}
       <div className="flex justify-between gap-3 border-t border-border pt-3 text-sm text-muted-foreground"><span>Plazas disponibles para conservar</span><span className="shrink-0">{CONSERVED_LIMIT - conserved.length} de 5</span></div>
+      <p className="text-xs text-muted-foreground">{PROMO_2027_NOTICE}</p>
     </section>
     <AlertDialog open={Boolean(deleting)} onOpenChange={open => { if (!open && !busy) setDeleting(null); }}>
       <AlertDialogContent><AlertDialogHeader><AlertDialogTitle>¿Eliminar a {deleting?.picked_name}?</AlertDialogTitle><AlertDialogDescription>Es gratis. Esta elección dejará de participar en nuevas coincidencias. Las coincidencias anteriores se mantienen.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel disabled={busy}>Cancelar</AlertDialogCancel><Button disabled={busy} variant="destructive" onClick={async () => { if (!deleting) return; setBusy(true); try { await onDelete(deleting.id); setDeleting(null); } finally { setBusy(false); } }}>Eliminar gratis</Button></AlertDialogFooter></AlertDialogContent>

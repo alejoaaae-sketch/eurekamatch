@@ -1,4 +1,5 @@
 # Prueba de presentación
+- [x] Recarga gratis con botón (menos de 3 créditos → vuelve a 5) y aviso de posible coste desde 2027.
 - [x] Explicar en la portada los créditos (carga y gasto) como Promoción 2026, todo gratis y sin dinero.
 - [x] Cambiar la prueba del propietario a Visa en Stripe; verificar la cuenta desde la compra autenticada sin cobrar.
 - [x] Abonar pagos Stripe de forma única y recuperable, sin cobrar desde las comprobaciones.

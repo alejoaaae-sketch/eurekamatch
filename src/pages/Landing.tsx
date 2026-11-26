@@ -1,10 +1,10 @@
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Heart, Users, Flame, Trophy, Sparkles, ArrowRight, LogIn } from "lucide-react";
+import { Heart, Users, Flame, Trophy, Sparkles, ArrowRight, LogIn, Gift, Coins } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { Link } from "react-router-dom";
-import { LANDING_EXPERIMENT_ENABLED, landingExperimentCopy } from "@/config/landing-experiment";
+import { LANDING_EXPERIMENT_ENABLED, landingExperimentCopy, landingCreditsCopy } from "@/config/landing-experiment";
 import LegacyLanding from "./LegacyLanding";
 import mutualGlance from "@/assets/mutual-glance.jpg";
 
@@ -20,6 +20,7 @@ function ExperimentLanding() {
   const { t } = useTranslation();
   const { user, loading: authLoading } = useAuth();
   const copy = landingExperimentCopy;
+  const credits = landingCreditsCopy;
 
   const openAccess = (mode: 'signup' | 'login') => {
     sessionStorage.setItem('eureka_app_type', 'love');
@@ -63,6 +64,29 @@ function ExperimentLanding() {
         <div className="mx-auto max-w-6xl">
           <h2 className="text-2xl font-semibold">{t('landing.concept.title', { lng: 'es' })}</h2>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground">{t('landing.concept.description', { lng: 'es' })}</p>
+        </div>
+      </section>
+      <section className="border-t border-border px-5 py-10 md:px-8 md:py-12">
+        <div className="mx-auto max-w-6xl">
+          <p className="inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary"><Gift className="h-3.5 w-3.5" /> {credits.badge}</p>
+          <h2 className="mt-4 text-2xl font-semibold">{credits.title}</h2>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground">{credits.intro}</p>
+          <div className="mt-8 grid gap-5 md:grid-cols-2">
+            {[{ title: credits.earnTitle, rows: credits.earn }, { title: credits.spendTitle, rows: credits.spend }].map(({ title, rows }) => (
+              <div key={title} className="rounded-lg border border-border bg-card p-5">
+                <h3 className="flex items-center gap-2 text-lg font-semibold"><Coins className="h-5 w-5 text-primary" /> {title}</h3>
+                <ul className="mt-4 space-y-3">
+                  {rows.map(({ amount, text }) => (
+                    <li key={text} className="flex items-start gap-3">
+                      <span className="flex h-8 w-12 shrink-0 items-center justify-center rounded-md bg-secondary text-sm font-bold tabular-nums text-foreground">{amount}</span>
+                      <span className="pt-1 text-sm leading-relaxed text-secondary-foreground">{text}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <p className="mt-6 text-sm text-muted-foreground">{credits.note}</p>
         </div>
       </section>
       <footer className="border-t border-border px-5 py-7">

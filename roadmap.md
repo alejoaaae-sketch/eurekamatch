@@ -1,4 +1,5 @@
 # Prueba de presentación
+- [x] Explicar en la portada los créditos (carga y gasto) como Promoción 2026, todo gratis y sin dinero.
 - [x] Cambiar la prueba del propietario a Visa en Stripe; verificar la cuenta desde la compra autenticada sin cobrar.
 - [x] Abonar pagos Stripe de forma única y recuperable, sin cobrar desde las comprobaciones.
 - [ ] Abrir Stripe y confirmar precios/cobro real: pendiente de que el propietario complete la verificación de Stripe (charges_enabled=false).

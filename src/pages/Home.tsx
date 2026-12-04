@@ -21,6 +21,7 @@ import { useAppConfig } from "@/hooks/useAppConfig";
 import { supabase } from "@/integrations/supabase/client";
 import { Ban } from "lucide-react";
 import { LANDING_EXPERIMENT_ENABLED } from "@/config/landing-experiment";
+import { ACTIVE_SELECTION_LIMIT } from "@/lib/selection-rules";
 
 const Home = () => {
   const navigate = useNavigate();
@@ -334,8 +335,8 @@ const Home = () => {
       <div className="fixed bottom-6 right-6">
         <Button
           onClick={() => {
-            if (appConfig.appType === 'love' && pendingPicks.filter(p => p.selection_kind === 'principal').length >= 2) {
-              toast.info('Selecciona la elección principal que quieres cambiar.');
+            if (appConfig.appType === 'love' && pendingPicks.length >= ACTIVE_SELECTION_LIMIT) {
+              toast.info('Ya tienes 5 elecciones activas. Selecciona la que quieres cambiar o elimina una.');
               setActiveTab('picks');
               return;
             }

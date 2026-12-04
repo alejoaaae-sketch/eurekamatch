@@ -3,6 +3,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { appConfig } from '@/config/app.config';
 import { useUserCountry } from './useUserCountry';
 
+const SELECTION_DAYS_FALLBACK = 90;
+
 export interface AppModeConfig {
   app_mode: string;
   max_picks: number;
@@ -25,6 +27,7 @@ export interface GlobalConfig {
   beta_countries: string[];
   notification_countries: string[];
   payment_countries: string[];
+  selection_expiry_days: number;
 }
 
 export interface UserUsage {
@@ -136,6 +139,7 @@ export const useAppConfig = () => {
     betaCountries: globalConfig?.beta_countries ?? [],
     notificationCountries: globalConfig?.notification_countries ?? [],
     paymentCountries: globalConfig?.payment_countries ?? [],
+    selectionExpiryDays: globalConfig?.selection_expiry_days ?? SELECTION_DAYS_FALLBACK,
     canUseNotifications,
     referralEnabled: (globalConfig as any)?.referral_enabled ?? false,
     userCountry: country,

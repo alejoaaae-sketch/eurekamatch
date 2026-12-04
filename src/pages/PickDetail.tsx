@@ -111,7 +111,7 @@ const PickDetail = () => {
         </div>
 
         {/* Details */}
-        {pick.app_type === 'love' && <div className="mb-5 flex flex-wrap justify-between gap-2 border-b border-border pb-4 text-sm text-muted-foreground"><span>{pick.selection_kind === 'conserved' ? 'Conservada' : 'Principal'}</span><span>{daysRemaining(pick.expires_at ?? '')} días restantes</span></div>}
+        {pick.app_type === 'love' && <div className="mb-5 flex flex-wrap justify-between gap-2 border-b border-border pb-4 text-sm text-muted-foreground"><span>{pick.selection_kind === 'extra' ? 'Hueco extra' : 'Elección inicial'}</span><span>{daysRemaining(pick.expires_at ?? '')} días restantes</span></div>}
         <div className="space-y-4">
           {/* Contact info */}
           <div className="bg-card rounded-xl p-4 border border-border/50">
@@ -230,7 +230,7 @@ const PickDetail = () => {
         )}
 
         {/* Delete button */}
-        {pick.app_type === 'love' && pick.selection_kind === 'principal' && !pick.is_matched && <Button className="mt-6 w-full gap-2" onClick={() => navigate(`/add?replace=${pick.id}`)}><ArrowRightLeft className="h-4 w-4" />Cambiar elección</Button>}
+        {pick.app_type === 'love' && !pick.is_matched && <Button className="mt-6 w-full gap-2" onClick={() => navigate(`/add?replace=${pick.id}`)}><ArrowRightLeft className="h-4 w-4" />Cambiar elección · 1 crédito</Button>}
         <div className="mt-4">
           <Button
             variant="outline"

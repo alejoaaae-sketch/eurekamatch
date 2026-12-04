@@ -25,6 +25,7 @@ interface AppConfigRow {
 interface GlobalConfigRow {
   id: string;
   max_new_users_per_day: number;
+  selection_expiry_days: number;
   enabled_languages: string[];
   enabled_countries: string[];
   promo_enabled: boolean;
@@ -59,6 +60,7 @@ const Admin = () => {
   // Editable state for global config
   const [globalForm, setGlobalForm] = useState({
     max_new_users_per_day: 0,
+    selection_expiry_days: 90,
     enabled_languages: "",
     enabled_countries: "",
     promo_enabled: false,
@@ -106,6 +108,7 @@ const Admin = () => {
       setGlobalConfig(g);
       setGlobalForm({
         max_new_users_per_day: g.max_new_users_per_day,
+        selection_expiry_days: g.selection_expiry_days ?? 90,
         enabled_languages: g.enabled_languages.join(", "),
         enabled_countries: g.enabled_countries.join(", "),
         promo_enabled: g.promo_enabled,
@@ -161,6 +164,7 @@ const Admin = () => {
       .from("global_config")
       .update({
         max_new_users_per_day: globalForm.max_new_users_per_day,
+        selection_expiry_days: globalForm.selection_expiry_days,
         enabled_languages: globalForm.enabled_languages.split(",").map((s) => s.trim()).filter(Boolean),
         enabled_countries: globalForm.enabled_countries.split(",").map((s) => s.trim()).filter(Boolean),
         promo_enabled: globalForm.promo_enabled,
@@ -332,6 +336,18 @@ const Admin = () => {
                   value={globalForm.max_new_users_per_day}
                   onChange={(e) => setGlobalForm((p) => ({ ...p, max_new_users_per_day: parseInt(e.target.value) || 0 }))}
                 />
+              </div>
+
+              <div>
+                <label className="text-xs text-muted-foreground mb-1 block">Días de vigencia de cada elección</label>
+                <Input
+                  type="number"
+                  min={1}
+                  max={3650}
+                  value={globalForm.selection_expiry_days}
+                  onChange={(e) => setGlobalForm((p) => ({ ...p, selection_expiry_days: parseInt(e.target.value) || 90 }))}
+                />
+                <p className="mt-1 text-xs text-muted-foreground">Se aplica a las nuevas elecciones y sustituciones. Valor actual recomendado: 90.</p>
               </div>
 
               <div>

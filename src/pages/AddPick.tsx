@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { PROMO_2027_NOTICE } from '@/lib/promo';
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -12,10 +11,10 @@ import { useProfile } from "@/hooks/useProfile";
 import { usePickBalance } from "@/hooks/usePickBalance";
 import { toast } from "sonner";
 import { appConfig } from "@/config/app.config";
+import { LANDING_EXPERIMENT_ENABLED } from "@/config/landing-experiment";
 import PhoneVerification from "@/components/PhoneVerification";
 import { supabase } from "@/integrations/supabase/client";
-import { additionCost, CONSERVED_LIMIT, daysRemaining, PRINCIPAL_LIMIT, replacementCost } from '@/lib/selection-rules';
-import { Checkbox } from '@/components/ui/checkbox';
+import { ACTIVE_SELECTION_LIMIT, additionCost, FREE_SELECTION_LIMIT, replacementCost } from '@/lib/selection-rules';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -33,7 +32,7 @@ const AddPick = () => {
   const { t, i18n } = useTranslation();
   const { user, loading: authLoading } = useAuth();
   const { addPick, pendingPicks, loading: picksLoading } = usePicks();
-  const { appEnabled, verifyMobile, betaMode, effectiveMaxPicks, loading: configLoading } = useAppConfig();
+  const { appEnabled, verifyMobile, betaMode, effectiveMaxPicks, selectionExpiryDays, loading: configLoading } = useAppConfig();
   const { profile, refetch: refetchProfile } = useProfile();
   const { picksRemaining, loading: balanceLoading } = usePickBalance();
   const [value, setValue] = useState("");
@@ -42,19 +41,19 @@ const AddPick = () => {
   const [showPhoneVerification, setShowPhoneVerification] = useState(false);
   const [showVerifyPrompt, setShowVerifyPrompt] = useState(false);
   const [sendingOtp, setSendingOtp] = useState(false);
-  const [keepPrevious, setKeepPrevious] = useState(false);
   const [showCostConfirmation, setShowCostConfirmation] = useState(false);
-  const [acceptRemainingDays, setAcceptRemainingDays] = useState(false);
   const [historicalCount, setHistoricalCount] = useState<number | null>(null);
+  const [activePicksCount, setActivePicksCount] = useState<number | null>(null);
   const isLove = appConfig.appType === 'love';
   const replaceId = isLove ? searchParams.get('replace') : null;
-  const replacedPick = pendingPicks.find(p => p.id === replaceId && p.selection_kind === 'principal');
-  const conservedCount = pendingPicks.filter(p => p.selection_kind === 'conserved').length;
-  const cost = isLove ? (replacedPick ? replacementCost(keepPrevious) : additionCost(historicalCount ?? 2)) : (betaMode ? 0 : 1);
+  const replacedPick = pendingPicks.find(p => p.id === replaceId);
+  const addingExtra = isLove && !replacedPick && (activePicksCount ?? 0) >= FREE_SELECTION_LIMIT;
+  const cost = isLove ? (replacedPick ? replacementCost() : additionCost(historicalCount ?? 2, activePicksCount ?? 2)) : (betaMode ? 0 : 1);
   const [, forceUpdate] = useState(0);
   
   // Force re-render when language changes
   useEffect(() => {
+    if (LANDING_EXPERIMENT_ENABLED && appConfig.appType === 'love') void i18n.changeLanguage('es');
     const handleLanguageChange = () => forceUpdate(n => n + 1);
     i18n.on('languageChanged', handleLanguageChange);
     return () => {
@@ -72,7 +71,6 @@ const AddPick = () => {
   }, [i18n]);
 
   const canAddMore = isLove ? picksRemaining >= cost : betaMode || picksRemaining > 0;
-  const [activePicksCount, setActivePicksCount] = useState<number | null>(null);
 
   // Fetch active picks count for this app
   useEffect(() => {
@@ -87,7 +85,7 @@ const AddPick = () => {
         .eq('app_type', appConfig.appType)
         .is('deleted_at', null)
         .eq('is_matched', false);
-      if (isLove) query = query.eq('selection_kind', 'principal').gt('expires_at', new Date().toISOString());
+      if (isLove) query = query.gt('expires_at', new Date().toISOString());
       const { count, error } = await query;
       if (error) { toast.error('No se pudieron comprobar tus elecciones'); return; }
       setActivePicksCount(count ?? 0);
@@ -97,7 +95,7 @@ const AddPick = () => {
     fetchCount();
   }, [user]);
 
-  const atPickLimit = activePicksCount !== null && activePicksCount >= (isLove ? PRINCIPAL_LIMIT : effectiveMaxPicks) && !replacedPick;
+  const atPickLimit = activePicksCount !== null && activePicksCount >= (isLove ? ACTIVE_SELECTION_LIMIT : effectiveMaxPicks) && !replacedPick;
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -127,7 +125,6 @@ const AddPick = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (replaceId && !replacedPick) { toast.error('Esta elección ya no está disponible para cambiarla'); navigate('/home'); return; }
-    if (keepPrevious && conservedCount >= CONSERVED_LIMIT) { toast.error('Ya tienes 5 elecciones conservadas'); return; }
     
     if (atPickLimit) {
       toast.error(t("pick.limit"));
@@ -145,7 +142,7 @@ const AddPick = () => {
       return;
     }
 
-    if (isLove && cost > 0) { setAcceptRemainingDays(false); setShowCostConfirmation(true); return; }
+    if (isLove && cost > 0) { setShowCostConfirmation(true); return; }
     await proceedWithAddPick();
   };
 
@@ -178,7 +175,7 @@ const AddPick = () => {
 
     try {
       // The insert trigger charges replacements atomically; never debit separately.
-      const result = await addPick(name, value, 'phone', { replacedPickId: replacedPick?.id, keepPrevious });
+      const result = await addPick(name, value, 'phone', { replacedPickId: replacedPick?.id });
       if (result.success) {
         toast.success(t("pick.added"));
         navigate("/home");
@@ -226,7 +223,7 @@ const AddPick = () => {
             {t("pick.limit")}
           </h2>
           <p className="text-muted-foreground text-sm text-center mb-6 leading-relaxed">
-            {t("pick.limitReached", { count: effectiveMaxPicks })}
+            {t("pick.limitReached", { count: isLove ? ACTIVE_SELECTION_LIMIT : effectiveMaxPicks })}
           </p>
           <div className="flex flex-col gap-3 w-full max-w-xs">
             <Button onClick={() => navigate("/home")} variant="gradient">
@@ -242,7 +239,7 @@ const AddPick = () => {
   }
 
   // Show no picks remaining screen (no balance for replacements)
-  if (!canAddMore && !replacedPick) {
+  if (!canAddMore) {
     return (
       <div className="min-h-screen bg-background flex flex-col">
         <header className="sticky top-0 z-10 bg-background/80 backdrop-blur-xl border-b border-border/50 px-6 py-4">
@@ -267,7 +264,7 @@ const AddPick = () => {
             {t("packs.noPicksHint")}
           </p>
           <Button onClick={() => navigate("/buy-packs")} variant="gradient">
-            {t("packs.buyPacks")}
+            {isLove ? 'Invitar amigos para ganar créditos' : t("packs.buyPacks")}
           </Button>
         </div>
       </div>
@@ -368,13 +365,9 @@ const AddPick = () => {
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
-          {replacedPick && <fieldset className="space-y-3 border-b border-border pb-5">
-            <legend className="mb-3 text-sm font-medium text-foreground">Al cambiar a {replacedPick.picked_name}</legend>
-            <label className="flex items-center gap-3 text-sm text-foreground"><input type="radio" name="previous" checked={!keepPrevious} onChange={() => setKeepPrevious(false)} />Eliminar la anterior · 1 crédito</label>
-            <label className="flex items-center gap-3 text-sm text-foreground"><input type="radio" name="previous" checked={keepPrevious} disabled={conservedCount >= CONSERVED_LIMIT} onChange={() => setKeepPrevious(true)} />Conservar la anterior · 3 créditos</label>
-            <p className="text-xs text-muted-foreground">A {replacedPick.picked_name} le quedan {daysRemaining(replacedPick.expires_at ?? '')} días. Conservarla no reinicia su plazo. {PROMO_2027_NOTICE}</p>
-            {conservedCount >= CONSERVED_LIMIT && <p className="text-xs text-destructive">Tus 5 plazas conservadas están ocupadas.</p>}
-          </fieldset>}
+          {replacedPick && <div className="rounded-lg border border-border bg-secondary/40 p-4 text-sm text-muted-foreground">
+            Sustituirás a <strong className="text-foreground">{replacedPick.picked_name}</strong>. La elección anterior dejará de participar en nuevas coincidencias.
+          </div>}
           <div>
             <label className="text-sm text-muted-foreground mb-2 block">
               {t("pick.name")}
@@ -417,7 +410,7 @@ const AddPick = () => {
               {loading ? (
                 <Loader2 className="w-5 h-5 animate-spin" />
               ) : (
-                isLove ? `${replacedPick ? 'Cambiar elección' : 'Guardar elección'} · ${cost === 0 ? 'Gratis' : `${cost} ${cost === 1 ? 'crédito' : 'créditos'}`}` : t("pick.save")
+                isLove ? `${replacedPick ? 'Cambiar elección' : addingExtra ? 'Añadir hueco extra' : 'Guardar elección'} · ${cost === 0 ? 'Gratis' : `${cost} ${cost === 1 ? 'crédito' : 'créditos'}`}` : t("pick.save")
               )}
             </Button>
             {(isLove || !betaMode) && (
@@ -425,16 +418,14 @@ const AddPick = () => {
                 {isLove ? `Saldo: ${picksRemaining} créditos` : t("packs.picksRemaining", { count: picksRemaining })}
               </p>
             )}
-            {replacedPick && !canAddMore && <Button type="button" variant="outline" className="mt-3 w-full" onClick={() => navigate('/buy-packs')}>Recargar créditos gratis</Button>}
           </div>
         </form>
         <AlertDialog open={showCostConfirmation} onOpenChange={setShowCostConfirmation}>
           <AlertDialogContent>
-            <AlertDialogHeader><AlertDialogTitle>Confirmar {replacedPick ? 'cambio' : 'elección'}</AlertDialogTitle><AlertDialogDescription>
-              Se descontarán {cost} {cost === 1 ? 'crédito' : 'créditos'} de tu saldo. {keepPrevious && replacedPick ? `${replacedPick.picked_name} se conservará durante los ${daysRemaining(replacedPick.expires_at ?? '')} días que le quedan, sin reiniciar la caducidad.` : replacedPick ? `${replacedPick.picked_name} dejará de participar en nuevas coincidencias.` : 'La nueva elección tendrá una vigencia de 90 días.'}
+            <AlertDialogHeader><AlertDialogTitle>Confirmar {replacedPick ? 'cambio' : addingExtra ? 'hueco extra' : 'elección'}</AlertDialogTitle><AlertDialogDescription>
+              Se {cost === 1 ? 'descontará' : 'descontarán'} {cost} {cost === 1 ? 'crédito' : 'créditos'} de tu saldo. {replacedPick ? `${replacedPick.picked_name} dejará de participar en nuevas coincidencias.` : addingExtra ? 'Añadirás una persona más a tus elecciones activas.' : 'Se guardará tu nueva elección.'} La nueva elección tendrá una vigencia de {selectionExpiryDays} días.
             </AlertDialogDescription></AlertDialogHeader>
-            {keepPrevious && <label className="flex items-start gap-3 text-sm text-foreground"><Checkbox checked={acceptRemainingDays} onCheckedChange={value => setAcceptRemainingDays(value === true)} />Acepto conservar la elección solo durante sus días restantes.</label>}
-            <AlertDialogFooter><AlertDialogCancel>Cancelar</AlertDialogCancel><Button disabled={loading || (keepPrevious && !acceptRemainingDays)} onClick={async () => { setShowCostConfirmation(false); await proceedWithAddPick(); }}>Confirmar · {cost} {cost === 1 ? 'crédito' : 'créditos'}</Button></AlertDialogFooter>
+            <AlertDialogFooter><AlertDialogCancel>Cancelar</AlertDialogCancel><Button disabled={loading} onClick={async () => { setShowCostConfirmation(false); await proceedWithAddPick(); }}>Confirmar · {cost} {cost === 1 ? 'crédito' : 'créditos'}</Button></AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
 

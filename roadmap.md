@@ -1,3 +1,10 @@
+# Nuevo sistema de elecciones y créditos
+- [x] Hacer configurable la caducidad de las elecciones y fijarla inicialmente en 90 días.
+- [x] Sustituir elecciones conservadas por hasta 5 activas: 2 primeras gratis, sustitución por 1 crédito y hueco extra por 3.
+- [x] Eliminar la recarga por botón y dejar las invitaciones como única recarga durante 2026.
+- [x] Retirar los avisos de 2027 y simplificar la explicación de créditos.
+- [x] Migrar las reglas sin borrar elecciones ni coincidencias y probar el flujo autenticado.
+
 # Prueba de presentación
 - [x] Recarga gratis con botón (menos de 3 créditos → vuelve a 5) y aviso de posible coste desde 2027.
 - [x] Explicar en la portada los créditos (carga y gasto) como Promoción 2026, todo gratis y sin dinero.

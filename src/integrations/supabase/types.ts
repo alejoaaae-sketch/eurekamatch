@@ -25,6 +25,7 @@ export type Database = {
           price_per_change: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           app_mode: string
           created_at?: string
@@ -54,6 +55,7 @@ export type Database = {
           created_at: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           blocked_id: string
           blocker_id: string
@@ -78,6 +80,7 @@ export type Database = {
           user_id: string
           verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -120,10 +123,12 @@ export type Database = {
           promo_max_picks_override: number | null
           promo_start: string | null
           referral_enabled: boolean
+          selection_expiry_days: number
           updated_at: string
           verify_email: boolean
           verify_mobile: boolean
         }
+        ComputedFields: never
         Insert: {
           beta_countries?: string[]
           beta_mode?: boolean
@@ -145,6 +150,7 @@ export type Database = {
           promo_max_picks_override?: number | null
           promo_start?: string | null
           referral_enabled?: boolean
+          selection_expiry_days?: number
           updated_at?: string
           verify_email?: boolean
           verify_mobile?: boolean
@@ -170,6 +176,7 @@ export type Database = {
           promo_max_picks_override?: number | null
           promo_start?: string | null
           referral_enabled?: boolean
+          selection_expiry_days?: number
           updated_at?: string
           verify_email?: boolean
           verify_mobile?: boolean
@@ -182,6 +189,7 @@ export type Database = {
           token: string
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           match_id: string
           token?: string
@@ -211,6 +219,7 @@ export type Database = {
           user1_id: string
           user2_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -252,6 +261,7 @@ export type Database = {
           user1_id: string
           user2_id: string
         }
+        ComputedFields: never
         Insert: {
           blocked?: boolean
           created_at?: string
@@ -274,6 +284,7 @@ export type Database = {
           id: string
           phone: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -297,6 +308,7 @@ export type Database = {
           price: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -336,6 +348,7 @@ export type Database = {
           phone: string
           verified: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expires_at: string
@@ -363,6 +376,7 @@ export type Database = {
           recipient_user_id: string
           sender_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -394,6 +408,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           enabled?: boolean
@@ -401,7 +416,7 @@ export type Database = {
           name: string
           picks_count: number
           price: number
-          price_per_pick?: number | null
+          price_per_pick?: never
           savings_percent?: number
           sort_order?: number
           updated_at?: string
@@ -413,7 +428,7 @@ export type Database = {
           name?: string
           picks_count?: number
           price?: number
-          price_per_pick?: number | null
+          price_per_pick?: never
           savings_percent?: number
           sort_order?: number
           updated_at?: string
@@ -437,6 +452,7 @@ export type Database = {
           replaced_pick_id: string | null
           selection_kind: string
         }
+        ComputedFields: never
         Insert: {
           app_type?: string
           created_at?: string
@@ -489,6 +505,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           age_verified?: boolean
           birth_year?: number | null
@@ -532,6 +549,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           app_mode: string
           created_at?: string
@@ -556,6 +574,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -582,6 +601,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -604,6 +624,7 @@ export type Database = {
           started_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           app_type?: string
           created_at?: string
@@ -635,6 +656,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           app_mode: string
           created_at?: string
@@ -666,12 +688,24 @@ export type Database = {
         Args: { user_a: string; user_b: string }
         Returns: boolean
       }
-      claim_promo_recharge: { Args: never; Returns: number }
-      cleanup_expired_email_verifications: { Args: never; Returns: undefined }
-      cleanup_expired_otps: { Args: never; Returns: undefined }
-      cleanup_old_otp_attempts: { Args: never; Returns: undefined }
+      claim_promo_recharge: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      cleanup_expired_email_verifications: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      cleanup_expired_otps: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      cleanup_old_otp_attempts: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       complete_beta_purchase: { Args: { p_pack_id: string }; Returns: Json }
-      consume_pick: { Args: never; Returns: Json }
+      consume_pick: { Args: Record<PropertyKey, never>; Returns: Json }
       fulfill_paypal_purchase: {
         Args: {
           p_amount: number
@@ -690,7 +724,10 @@ export type Database = {
         }
         Returns: number
       }
-      get_admin_dashboard_stats: { Args: never; Returns: Json }
+      get_admin_dashboard_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       get_effective_max_picks: { Args: { p_app_mode: string }; Returns: number }
       get_matched_user_profile: {
         Args: { p_match_id: string }

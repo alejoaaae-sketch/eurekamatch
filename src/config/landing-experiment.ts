@@ -1,3 +1,5 @@
+import { INITIAL_FREE_CREDITS, PROMO_2026_LABEL, REFERRAL_CREDITS } from '@/lib/promo';
+
 // Presentation-only switch. Does not affect billing, data, domains or app limits.
 export const LANDING_EXPERIMENT_ENABLED = true;
 
@@ -6,23 +8,22 @@ export const landingExperimentCopy = {
   subtitle: 'Si os elegís mutuamente, os avisamos a ambos. Tus elecciones son privadas hasta que haya match.',
   choose: '¿Qué conexión buscas?',
 };
-// Promoción 2026: credits are earned and spent without money.
+
 export const landingCreditsCopy = {
-  badge: 'Promoción 2026',
-  title: 'Todo gratis. Los créditos no cuestan dinero',
-  intro: 'Los créditos son los puntos que usas dentro de ysilegustas. Durante la Promoción 2026 no se compran: los recibes gratis y solo se gastan cuando cambias una elección.',
+  badge: PROMO_2026_LABEL,
+  title: '100% gratis. Tus primeras 2 elecciones van por nuestra cuenta',
+  intro: 'Los créditos son los puntos que usas dentro de ysilegustas. Durante el lanzamiento no se compran: empiezas con 4 y consigues más invitando amigos.',
   earnTitle: 'Cómo se cargan',
   earn: [
-    { amount: '+4', text: 'Al registrarte, de regalo.' },
-    { amount: '+1', text: 'Por cada persona que se registre con tu invitación. Ella también recibe 1.' },
-    { amount: '5', text: 'Recarga gratis con un botón: si te quedan menos de 3 créditos, tu saldo vuelve a 5.' },
+    { amount: `+${INITIAL_FREE_CREDITS}`, text: 'Al registrarte, de regalo.' },
+    { amount: `+${REFERRAL_CREDITS}`, text: 'Por cada persona que se registre con tu invitación. Ella también recibe 1.' },
   ],
   spendTitle: 'Cómo se descargan',
   spend: [
     { amount: '0', text: 'Tus 2 primeras elecciones.' },
-    { amount: '−1', text: 'Cambiar una elección y eliminar la anterior.' },
-    { amount: '−3', text: 'Cambiar una elección y conservar la anterior (hasta 5 conservadas).' },
+    { amount: '−1', text: 'Sustituir una elección por otra.' },
+    { amount: '−3', text: 'Añadir un hueco extra, hasta un máximo de 5 elecciones activas.' },
     { amount: '0', text: 'Eliminar elecciones y recibir coincidencias.' },
   ],
-  note: 'No pedimos tarjeta ni hacemos ningún cobro. Cada elección dura 90 días. A partir de 2027, mantener tus elecciones puede empezar a costar dinero.',
+  note: 'Sin tarjeta, sin pagos y sin renovaciones automáticas durante el Lanzamiento 2026.',
 };

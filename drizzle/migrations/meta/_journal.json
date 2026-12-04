@@ -78,6 +78,13 @@
       "when": 1795714651257,
       "tag": "0010_promo_free_recharge",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796385067100,
+      "tag": "0011_active_selection_slots_and_invite_only_credits",
+      "breakpoints": true
     }
   ]
 }

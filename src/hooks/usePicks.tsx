@@ -28,7 +28,7 @@ export interface Pick {
   is_matched: boolean;
   created_at: string;
   app_type: AppType;
-  selection_kind: 'principal' | 'conserved';
+  selection_kind: 'principal' | 'extra';
   expires_at: string | null;
 }
 
@@ -67,7 +67,7 @@ export const usePicks = () => {
     name: string,
     identifier: string,
     type: 'phone' | 'email',
-    options?: { replacedPickId?: string; keepPrevious?: boolean }
+    options?: { replacedPickId?: string }
   ): Promise<{ success: boolean; error?: string }> => {
     if (!user) return { success: false, error: 'No autenticado' };
 
@@ -79,7 +79,6 @@ export const usePicks = () => {
         identifier_type: type,
         app_type: appConfig.appType,
         replaced_pick_id: options?.replacedPickId ?? null,
-        keep_previous: options?.keepPrevious ?? false,
       });
 
       if (error) throw error;

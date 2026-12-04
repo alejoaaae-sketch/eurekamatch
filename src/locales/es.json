@@ -193,8 +193,8 @@
     "info": "Los créditos comprados no caducan. Válidos para todas las apps.",
     "purchaseSuccess": "¡Has comprado {{count}} créditos!",
     "noPicks": "No te quedan créditos",
-    "noPicksHint": "Recarga gratis para seguir haciendo cambios.",
-    "buyPacks": "Recargar gratis",
+    "noPicksHint": "Invita amigos para conseguir más créditos gratis.",
+    "buyPacks": "Conseguir créditos",
     "picksRemaining": "Te quedan {{count}} créditos disponibles",
     "creditsUnit": "créditos"
   },
